@@ -1,0 +1,58 @@
+.anuncio-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+
+.anuncio-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.anuncio-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.anuncio-info {
+    padding: 1rem;
+}
+
+.anuncio-categoria {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #3b82f6;
+}
+
+.anuncio-titulo {
+    font-size: 1.05rem;
+    margin: 0.4rem 0;
+    color: #0f172a;
+}
+
+.anuncio-preco {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #16a34a;
+    margin-bottom: 0.75rem;
+}
+
+.anuncio-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #64748b;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 0.5rem;
+}
+
+.stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}

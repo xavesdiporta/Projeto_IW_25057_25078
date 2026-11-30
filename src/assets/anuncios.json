@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "titulo": "iPhone 13 128GB Como Novo",
+    "preco": 450,
+    "categoria": "Eletrónica",
+    "imagem": "https://placehold.co/400x300/e2e8f0/1e293b?text=iPhone+13",
+    "likes": 12,
+    "visualizacoes": 85
+  },
+  {
+    "id": 2,
+    "titulo": "Bicicleta BTT Roda 29",
+    "preco": 220,
+    "categoria": "Desporto",
+    "imagem": "https://placehold.co/400x300/e2e8f0/1e293b?text=Bicicleta+BTT",
+    "likes": 5,
+    "visualizacoes": 42
+  },
+  {
+    "id": 3,
+    "titulo": "Secretária de Escritório em Madeira",
+    "preco": 80,
+    "categoria": "Mobiliário",
+    "imagem": "https://placehold.co/400x300/e2e8f0/1e293b?text=Secretaria",
+    "likes": 8,
+    "visualizacoes": 61
+  },
+  {
+    "id": 4,
+    "titulo": "PlayStation 5 + 2 Comandos",
+    "preco": 390,
+    "categoria": "Eletrónica",
+    "imagem": "https://placehold.co/400x300/e2e8f0/1e293b?text=PS5",
+    "likes": 24,
+    "visualizacoes": 190
+  },
+  {
+    "id": 5,
+    "titulo": "Casaco de Inverno Impermeável",
+    "preco": 35,
+    "categoria": "Roupa",
+    "imagem": "https://placehold.co/400x300/e2e8f0/1e293b?text=Casaco",
+    "likes": 3,
+    "visualizacoes": 19
+  }
+]
