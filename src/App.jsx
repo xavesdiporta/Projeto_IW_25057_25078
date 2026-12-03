@@ -1,13 +1,15 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Navbar from './resources/models/NavBar';
+import Navbar from './resources/models/Navbar';
 import Home from './resources/views/home';
 import AnunciosList from './resources/views/AnunciosList';
 import AnuncioDetalhe from './resources/views/AnuncioDetalhe';
 import Register from './resources/views/Register';
+import { AuthProvider } from './resources/Context/AuthContext';
+import Login from './resources/views/Login';
 
 function App() {
     return (
-        //<AuthProvider>
+        <AuthProvider>
             <BrowserRouter>
                 <Navbar />
                 <Routes>
@@ -17,9 +19,11 @@ function App() {
                         <Route path="anuncios/:id" element={<AnuncioDetalhe />} />
                     </Route>
                     <Route path="/register" element={<Register />} />
+                    <Route path="/login" element={<Login />} />  
+
                 </Routes>
             </BrowserRouter>
-        //</AuthProvider>
+        </AuthProvider>
     );
 }
 
