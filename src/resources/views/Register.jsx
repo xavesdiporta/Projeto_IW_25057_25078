@@ -132,7 +132,12 @@ export default function Register() {
                     <button type="submit" className="btn-submit" disabled={aCarregar}>
                         {aCarregar ? 'A criar conta...' : 'Registar Conta'}
                     </button>
+
                 </form>
+                
+                <div className="auth-footer">
+                    <p>Já tens uma conta? <a href="/login">Inicia Sessão</a></p>
+                </div>
             </div>
         </div>
     );
