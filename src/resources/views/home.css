@@ -1,6 +1,18 @@
 .home-container {
-    min-height: 100vh;
+    min-height: calc(100vh - 68px);
     background-color: var(--bg-page);
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+.results-header {
+    margin-bottom: 1.25rem;
+}
+
+.results-header h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
 }
 
 .main-content {
