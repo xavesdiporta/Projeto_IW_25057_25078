@@ -40,6 +40,7 @@ export default function Register() {
             setUsername('');
             setPassword('');
             setConfirmarPassword('');
+            window.location.href = '/login';
         } catch (err) {
             setErro(err.message);
         } finally {
