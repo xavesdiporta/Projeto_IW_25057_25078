@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { UserPlus, User, Lock, BadgeCheck, AlertCircle } from 'lucide-react';
 import { validarLogin } from '../../services/authService'; //serviço das funções de registo
 import './Login.css';
+import { useAuth } from '../Context/AuthContext';
 
 export default function Login() {
     //variáveis para o login
@@ -12,6 +14,9 @@ export default function Login() {
     const [erro, setErro] = useState('');
     const [sucesso, setSucesso] = useState('');
     const [aCarregar, setACarregar] = useState(false);
+
+    const { login } = useAuth();
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -27,11 +32,12 @@ export default function Login() {
         setACarregar(true);
 
         try {
-            await validarLogin({ username, password });
+            const utilizadorAutenticado = await validarLogin({ username, password });
+            login(utilizadorAutenticado);
             setSucesso('Login efetuado com sucesso!');
             setUsername('');
             setPassword('');
-            window.location.href = '/';
+            navigate('/'); // Redireciona para a página inicial após o login bem-sucedido
         } catch (err) {
             setErro(err.message);
         } finally {
