@@ -76,13 +76,8 @@ export default function Login() {
                         <label>Nome de Utilizador (Username)</label>
                         <div className="input-with-icon">
                             <User size={18} className="field-icon" />
-                            <input
-                                type="text"
-                                placeholder="Ex: xavier25"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
-                                required
-                            />
+                            <input type="text" placeholder="Ex: xavier25"
+                                value={username} onChange={(e) => setUsername(e.target.value)} required/>
                         </div>
                     </div>
 
@@ -90,12 +85,8 @@ export default function Login() {
                         <label>Password</label>
                         <div className="input-with-icon">
                             <Lock size={18} className="field-icon" />
-                            <input
-                                type="password"
-                                placeholder="Mínimo 6 caracteres"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
+                            <input type="password" placeholder="Mínimo 6 caracteres"
+                                value={password} onChange={(e) => setPassword(e.target.value)} required
                             />
                         </div>
                     </div>

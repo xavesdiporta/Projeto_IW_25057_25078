@@ -1,23 +1,26 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './resources/models/NavBar';
 import Home from './resources/views/home';
+import AnunciosList from './resources/views/AnunciosList';
+import AnuncioDetalhe from './resources/views/AnuncioDetalhe';
 import Register from './resources/views/Register';
-import Login from './resources/views/Login';
-import { AuthProvider } from './resources/Context/AuthContext';
 
 function App() {
-  return (
-      <BrowserRouter>
-        <AuthProvider>
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/login" element={<Login />} />  
-        </Routes>
-        </AuthProvider>
-      </BrowserRouter>
-  );
+    return (
+        //<AuthProvider>
+            <BrowserRouter>
+                <Navbar />
+                <Routes>
+                    <Route path="/" element={<Home />}>
+                        <Route index element={<AnunciosList />} />
+                        <Route path="anuncios" element={<AnunciosList />} />
+                        <Route path="anuncios/:id" element={<AnuncioDetalhe />} />
+                    </Route>
+                    <Route path="/register" element={<Register />} />
+                </Routes>
+            </BrowserRouter>
+        //</AuthProvider>
+    );
 }
 
 export default App;
