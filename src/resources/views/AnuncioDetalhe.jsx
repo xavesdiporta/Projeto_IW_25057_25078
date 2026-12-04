@@ -58,7 +58,7 @@ export default function AnuncioDetalhe() {
                                     {anuncio.categoria}
                             </span>
                             <span className="olx-views">
-                                <Eye size={16} /> {anuncio.visualizacoes} visualizações
+                                <Eye size={16} /> {anuncio.visualizacoes || 0} visualizações
                             </span>
                         </div>
 
@@ -94,7 +94,7 @@ export default function AnuncioDetalhe() {
                                 <User size={24} />
                             </div>
                             <div>
-                                <strong>Utilizador IPT #{anuncio.utilizadorId || 2}</strong>
+                                <strong>{anuncio.vendedor || `Utilizador IPT #${anuncio.userId}`}</strong>
                                 <span className="seller-badge">
                                     <ShieldCheck size={14} /> Conta Verificada
                                 </span>

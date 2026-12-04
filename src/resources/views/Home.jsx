@@ -1,19 +1,49 @@
-import { useState } from 'react';
-import {Outlet, useNavigate, useLocation, useMatch} from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Outlet, useNavigate, useLocation, useMatch } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import anunciosData from '../../assets/anuncios.json';
+import { obterAnuncios } from '../../services/anuncioService';
 import CategoryFilter from '../models/CategoryFilter';
 import './home.css';
 
 export default function Home() {
+    const [anuncios, setAnuncios] = useState([]);
+    const [aCarregar, setACarregar] = useState(true);
+    const [erro, setErro] = useState('');
+
     const [termoPesquisa, setTermoPesquisa] = useState('');
     const [categoriaSelecionada, setCategoriaSelecionada] = useState('Todas');
 
     const navigate = useNavigate();
     const location = useLocation();
-    const dentroanuncio = useMatch('/anuncios/:id')
+    const dentroanuncio = useMatch('/anuncios/:id');
 
-    // Função de filtro por categoria e texto + mudança de URL para /anuncios
+    useEffect(() => {
+        let ativo = true;
+
+        async function carregarAnuncios() {
+            try {
+                setACarregar(true);
+                const lista = await obterAnuncios();
+                if (ativo) {
+                    setAnuncios(lista);
+                }
+            } catch (err) {
+                if (ativo) {
+                    setErro(err.message);
+                }
+            } finally {
+                if (ativo) {
+                    setACarregar(false);
+                }
+            }
+        }
+
+        carregarAnuncios();
+        return () => {
+            ativo = false;
+        };
+    }, []);
+
     const handleSelecionarCategoria = (novaCategoria) => {
         setCategoriaSelecionada(novaCategoria);
         if (location.pathname !== '/anuncios') {
@@ -28,8 +58,8 @@ export default function Home() {
         }
     };
 
-    const anunciosFiltrados = anunciosData.filter((anuncio) => {
-        const correspondeTexto = anuncio.titulo
+    const anunciosFiltrados = anuncios.filter((anuncio) => {
+        const correspondeTexto = (anuncio.titulo || '')
             .toLowerCase()
             .includes(termoPesquisa.toLowerCase());
         const correspondeCategoria =
@@ -44,14 +74,37 @@ export default function Home() {
                 <section className="filters-bar">
                     <div className="search-wrapper">
                         <Search size={18} className="search-icon" />
-                        <input type="text" className="search-input" placeholder="O que procura hoje? (ex: iPhone, Bicicleta...)"
-                               value={termoPesquisa} onChange={handlePesquisa}/>
+                        <input
+                            type="text"
+                            className="search-input"
+                            placeholder="O que procura hoje? (ex: iPhone, Bicicleta...)"
+                            value={termoPesquisa}
+                            onChange={handlePesquisa}
+                        />
                     </div>
                 </section>
+
                 {!dentroanuncio && (
-                    <CategoryFilter categoriaSelecionada={categoriaSelecionada} onSelecionarCategoria={handleSelecionarCategoria}/>
+                    <CategoryFilter
+                        categoriaSelecionada={categoriaSelecionada}
+                        onSelecionarCategoria={handleSelecionarCategoria}
+                    />
                 )}
-                <Outlet context={{anuncios: anunciosData, anunciosFiltrados, categoriaSelecionada, termoPesquisa,}}/>
+
+                {aCarregar ? (
+                    <div className="sem-resultados">A carregar anúncios...</div>
+                ) : erro ? (
+                    <div className="sem-resultados">{erro}</div>
+                ) : (
+                    <Outlet
+                        context={{
+                            anuncios,
+                            anunciosFiltrados,
+                            categoriaSelecionada,
+                            termoPesquisa,
+                        }}
+                    />
+                )}
             </main>
         </div>
     );

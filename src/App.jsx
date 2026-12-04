@@ -8,6 +8,7 @@ import { AuthProvider } from './resources/Context/AuthContext';
 import Login from './resources/views/Login';
 import ProtectedRoute from './services/ProtectedRoute';
 import Dashboard from './resources/views/Dashboard';
+import CriarAnuncio from './resources/views/CriarAnuncio';
 
 function App() {
     return (
@@ -20,6 +21,7 @@ function App() {
                         <Route path="anuncios" element={<AnunciosList />} />
                         <Route path="anuncios/:id" element={<AnuncioDetalhe />} />
                     </Route>
+                    <Route path="/criar-anuncio" element={<CriarAnuncio />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>}/>
