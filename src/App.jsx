@@ -21,7 +21,7 @@ function App() {
                         <Route path="anuncios" element={<AnunciosList />} />
                         <Route path="anuncios/:id" element={<AnuncioDetalhe />} />
                     </Route>
-                    <Route path="/criar-anuncio" element={<CriarAnuncio />} />
+                    <Route path="/criar-anuncio" element={<ProtectedRoute><CriarAnuncio /></ProtectedRoute>} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>}/>
