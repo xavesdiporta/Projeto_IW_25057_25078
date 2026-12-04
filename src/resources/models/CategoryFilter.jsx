@@ -1,4 +1,15 @@
-import { LayoutGrid, Smartphone, Sofa, Bike, Shirt } from 'lucide-react';
+import {
+    LayoutGrid,
+    Smartphone,
+    Sofa,
+    Bike,
+    Shirt,
+    BookOpen,
+    BedDouble,
+    Car,
+    Gamepad2,
+    Package,
+} from 'lucide-react';
 import './CategoryFilter.css';
 
 const CATEGORIAS = [
@@ -7,6 +18,11 @@ const CATEGORIAS = [
     { nome: 'Mobiliário', icon: Sofa },
     { nome: 'Desporto', icon: Bike },
     { nome: 'Roupa', icon: Shirt },
+    { nome: 'Livros e Estudo', icon: BookOpen },
+    { nome: 'Alojamento', icon: BedDouble },
+    { nome: 'Veículos', icon: Car },
+    { nome: 'Gaming', icon: Gamepad2 },
+    { nome: 'Outros', icon: Package },
 ];
 
 export default function CategoryFilter({ categoriaSelecionada, onSelecionarCategoria }) {

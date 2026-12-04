@@ -64,7 +64,7 @@ export default function Navbar() {
                 </Link>
                 )}
 
-                <Link to="/dashboard" className="btn-create">
+                <Link to="/criar-anuncio" className="btn-create">
                     <PlusCircle size={18} />
                     <span>Criar Anúncio</span>
                 </Link>
