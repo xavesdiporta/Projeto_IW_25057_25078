@@ -1,11 +1,13 @@
 import {useState} from "react";
 import {Package, Heart, MessageSquare, Plus, User} from 'lucide-react';
 import {useAuth} from "../Context/AuthContext.jsx";
+import {useNavigate} from "react-router-dom";
 import './Dashboard.css';
 
 export default function Dashboard() {
     const{utilizador} = useAuth();
     const[abaAtiva, setAbaAtiva] = useState('anuncios');
+    const navigate = useNavigate();
 
     return  (
         <div className="dashboard-wrapper">
@@ -50,7 +52,7 @@ export default function Dashboard() {
                                     <h2>Meus Anúncios</h2>
                                     <p>Gere os teus anúncios a vontade</p>
                                 </div>
-                                <button className="btn-novo-anuncio">
+                                <button className="btn-novo-anuncio" onClick={() => navigate('/criar-anuncio')}>
                                     <Plus size={18}/>
                                     <span>Novo Anúncio</span>
                                 </button>
