@@ -3,6 +3,7 @@ import { Outlet, useNavigate, useLocation, useMatch } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { obterAnuncios } from '../../services/anuncioService';
 import CategoryFilter from '../models/CategoryFilter';
+import { useAuth } from '../Context/AuthContext';
 import './home.css';
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
     const [termoPesquisa, setTermoPesquisa] = useState('');
     const [categoriaSelecionada, setCategoriaSelecionada] = useState('Todas');
 
+    const { utilizador } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const dentroanuncio = useMatch('/anuncios/:id');
@@ -23,7 +25,7 @@ export default function Home() {
         async function carregarAnuncios() {
             try {
                 setACarregar(true);
-                const lista = await obterAnuncios();
+                const lista = await obterAnuncios(utilizador?.id);
                 if (ativo) {
                     setAnuncios(lista);
                 }
@@ -42,7 +44,14 @@ export default function Home() {
         return () => {
             ativo = false;
         };
-    }, []);
+    }, [utilizador?.id]);
+
+    // Mantém a lista em sincronia quando o detalhe muda likes ou views
+    const atualizarAnuncio = (id, alteracoes) => {
+        setAnuncios((lista) =>
+            lista.map((a) => (a.id === id ? { ...a, ...alteracoes } : a))
+        );
+    };
 
     const handleSelecionarCategoria = (novaCategoria) => {
         setCategoriaSelecionada(novaCategoria);
@@ -99,6 +108,7 @@ export default function Home() {
                     <Outlet
                         context={{
                             anuncios,
+                            atualizarAnuncio,
                             anunciosFiltrados,
                             categoriaSelecionada,
                             termoPesquisa,

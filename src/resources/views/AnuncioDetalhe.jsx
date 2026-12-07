@@ -1,19 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, Heart, Eye, User, Send, ShieldCheck, Tag } from 'lucide-react';
+import { useAuth } from '../Context/AuthContext';
+import { alternarLike, registarVisualizacao } from '../../services/anuncioService';
 import './AnuncioDetalhe.css';
 
 export default function AnuncioDetalhe() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { anuncios } = useOutletContext();
+    const { utilizador } = useAuth();
+    const { anuncios, atualizarAnuncio } = useOutletContext();
 
     const anuncio = anuncios.find((a) => String(a.id) === String(id));
 
-    const [gostou, setGostou] = useState(false);
-    const [likesCount, setLikesCount] = useState(anuncio ? anuncio.likes : 0);
     const [mensagem, setMensagem] = useState('');
     const [mensagemEnviada, setMensagemEnviada] = useState(false);
+    const [erroLike, setErroLike] = useState('');
+    const viewRegistada = useRef(null);
+
+    useEffect(() => {
+        // O ref evita contar duas vezes quando o React corre o efeito a dobrar em dev
+        if (!anuncio || viewRegistada.current === anuncio.id) return;
+        viewRegistada.current = anuncio.id;
+
+        registarVisualizacao(anuncio.id, utilizador?.id)
+            .then((visualizacoes) => atualizarAnuncio(anuncio.id, { visualizacoes }))
+            .catch((err) => console.error(err.message));
+    }, [anuncio?.id]);
 
     if (!anuncio) {
         return (
@@ -26,9 +39,27 @@ export default function AnuncioDetalhe() {
         );
     }
 
-    const handleToggleLike = () => {
-        setLikesCount((prev) => (gostou ? prev - 1 : prev + 1));
-        setGostou(!gostou);
+    const handleToggleLike = async () => {
+        if (!utilizador) {
+            navigate('/login');
+            return;
+        }
+
+        // Atualiza logo no ecrã e só desfaz se o servidor falhar
+        const antes = { gostou: anuncio.gostou, likes: anuncio.likes };
+        setErroLike('');
+        atualizarAnuncio(anuncio.id, {
+            gostou: !antes.gostou,
+            likes: antes.likes + (antes.gostou ? -1 : 1),
+        });
+
+        try {
+            const { gostou, likes } = await alternarLike(anuncio.id, utilizador.id);
+            atualizarAnuncio(anuncio.id, { gostou, likes });
+        } catch (err) {
+            atualizarAnuncio(anuncio.id, antes);
+            setErroLike(err.message);
+        }
     };
 
     const handleEnviarMensagem = (e) => {
@@ -79,12 +110,13 @@ export default function AnuncioDetalhe() {
                         <span className="olx-price-label">Preço</span>
                         <div className="olx-price-row">
                             <span className="olx-price">{anuncio.preco} €</span>
-                            <button type="button" className={`btn-favorito ${gostou ? 'favorited' : ''}`}
+                            <button type="button" className={`btn-favorito ${anuncio.gostou ? 'favorited' : ''}`}
                                 onClick={handleToggleLike} title="Guardar nos favoritos">
-                                <Heart size={20} fill={gostou ? '#ef4444' : 'none'} />
-                                <span>{likesCount}</span>
+                                <Heart size={20} fill={anuncio.gostou ? '#ef4444' : 'none'} />
+                                <span>{anuncio.likes}</span>
                             </button>
                         </div>
+                        {erroLike && <p className="msg-erro">{erroLike}</p>}
                     </div>
 
                     <div className="olx-card">
