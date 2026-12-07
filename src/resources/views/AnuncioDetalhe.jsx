@@ -1,19 +1,25 @@
 import { useState } from 'react';
-import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
-import { ArrowLeft, Heart, Eye, User, Send, ShieldCheck, Tag } from 'lucide-react';
+import { useParams, useNavigate, useOutletContext, Link } from 'react-router-dom';
+import { ArrowLeft, Heart, Eye, User, Send, ShieldCheck, Tag, AlertCircle } from 'lucide-react';
+import { useAuth } from '../Context/AuthContext.jsx';
+import { enviarMensagem } from '../../services/mensagensService';
 import './AnuncioDetalhe.css';
 
 export default function AnuncioDetalhe() {
     const { id } = useParams();
     const navigate = useNavigate();
     const { anuncios } = useOutletContext();
+    const { utilizador } = useAuth();
 
     const anuncio = anuncios.find((a) => String(a.id) === String(id));
 
     const [gostou, setGostou] = useState(false);
     const [likesCount, setLikesCount] = useState(anuncio ? anuncio.likes : 0);
+
     const [mensagem, setMensagem] = useState('');
+    const [aEnviar, setAEnviar] = useState(false);
     const [mensagemEnviada, setMensagemEnviada] = useState(false);
+    const [erroEnvio, setErroEnvio] = useState('');
 
     if (!anuncio) {
         return (
@@ -26,16 +32,37 @@ export default function AnuncioDetalhe() {
         );
     }
 
+    const eProprioAnuncio = utilizador && Number(utilizador.id) === Number(anuncio.userId);
+
     const handleToggleLike = () => {
         setLikesCount((prev) => (gostou ? prev - 1 : prev + 1));
         setGostou(!gostou);
     };
 
-    const handleEnviarMensagem = (e) => {
+    const handleEnviarMensagem = async (e) => {
         e.preventDefault();
-        if (!mensagem.trim()) return;
-        setMensagemEnviada(true);
-        setMensagem('');
+        if (!mensagem.trim() || !utilizador) return;
+
+        setAEnviar(true);
+        setErroEnvio('');
+        setMensagemEnviada(false);
+
+        try {
+            await enviarMensagem({
+                anuncioId: anuncio.id,
+                emissorId: utilizador.id,
+                emissorNome: utilizador.nome,
+                donoId: anuncio.userId,
+                texto: mensagem.trim(),
+            });
+
+            setMensagemEnviada(true);
+            setMensagem('');
+        } catch (err) {
+            setErroEnvio(err.message);
+        } finally {
+            setAEnviar(false);
+        }
     };
 
     return (
@@ -55,7 +82,7 @@ export default function AnuncioDetalhe() {
                         <div className="olx-meta-top">
                             <span className="anuncio-categoria">
                                 <Tag size={13} style={{ marginRight: '4px', verticalAlign: 'middle' }} />
-                                    {anuncio.categoria}
+                                {anuncio.categoria}
                             </span>
                             <span className="olx-views">
                                 <Eye size={16} /> {anuncio.visualizacoes || 0} visualizações
@@ -101,18 +128,36 @@ export default function AnuncioDetalhe() {
                             </div>
                         </div>
 
-                        <form onSubmit={handleEnviarMensagem} className="olx-msg-form">
-                            <label>Enviar mensagem ao vendedor</label>
-                            <textarea rows="3" placeholder="Olá, este artigo ainda está disponível?"
-                                value={mensagem} onChange={(e) => setMensagem(e.target.value)} required/>
-                            <button type="submit" className="btn-enviar-msg">
-                                <Send size={16} />
-                                <span>Enviar Mensagem</span>
-                            </button>
-                            {mensagemEnviada && (
-                                <p className="msg-sucesso">Mensagem enviada com sucesso!</p>
-                            )}
-                        </form>
+                        {!utilizador ? (
+                            <div className="login-prompt-box">
+                                <p>Inicia sessão para enviar uma mensagem ao vendedor.</p>
+                                <Link to="/register" className="btn-enviar-msg" style={{ textDecoration: 'none' }}>
+                                    Entrar / Registar
+                                </Link>
+                            </div>
+                        ) : eProprioAnuncio ? (
+                            <p className="own-ad-notice">Este anúncio pertence à tua conta.</p>
+                        ) : (
+                            <form onSubmit={handleEnviarMensagem} className="olx-msg-form">
+                                <label>Enviar mensagem como {utilizador.nome}</label>
+                                <textarea rows="3" placeholder="Olá, este artigo ainda está disponível?" value={mensagem}
+                                    onChange={(e) => setMensagem(e.target.value)} required/>
+                                <button type="submit" className="btn-enviar-msg" disabled={aEnviar}>
+                                    <Send size={16} />
+                                    <span>{aEnviar ? 'A enviar...' : 'Enviar Mensagem'}</span>
+                                </button>
+
+                                {erroEnvio && (
+                                    <p className="msg-erro">
+                                        <AlertCircle size={15} /> {erroEnvio}
+                                    </p>
+                                )}
+
+                                {mensagemEnviada && (
+                                    <p className="msg-sucesso">Mensagem guardada e enviada com sucesso!</p>
+                                )}
+                            </form>
+                        )}
                     </div>
                 </aside>
             </div>
