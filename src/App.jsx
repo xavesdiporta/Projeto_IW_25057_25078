@@ -9,6 +9,8 @@ import Login from './resources/views/Login';
 import ProtectedRoute from './services/ProtectedRoute';
 import Dashboard from './resources/views/Dashboard';
 import CriarAnuncio from './resources/views/CriarAnuncio';
+import Perfil from './resources/views/Perfil';
+import EditarPerfil from './resources/views/EditarPerfil';
 
 function App() {
     return (
@@ -22,6 +24,8 @@ function App() {
                         <Route path="anuncios/:id" element={<AnuncioDetalhe />} />
                     </Route>
                     <Route path="/criar-anuncio" element={<ProtectedRoute><CriarAnuncio /></ProtectedRoute>} />
+                    <Route path="/utilizador/:username" element={<Perfil />} />
+                    <Route path="/perfil/editar" element={<ProtectedRoute><EditarPerfil /></ProtectedRoute>} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>}/>

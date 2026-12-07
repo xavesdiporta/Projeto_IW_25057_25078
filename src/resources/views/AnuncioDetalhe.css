@@ -250,3 +250,12 @@
         grid-template-columns: 1fr;
     }
 }
+.seller-info strong a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.seller-info strong a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}

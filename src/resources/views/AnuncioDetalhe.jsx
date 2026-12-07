@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
+import { useParams, useNavigate, useOutletContext, Link } from 'react-router-dom';
 import { ArrowLeft, Heart, Eye, User, Send, ShieldCheck, Tag } from 'lucide-react';
 import { useAuth } from '../Context/AuthContext';
 import { alternarLike, registarVisualizacao } from '../../services/anuncioService';
@@ -126,7 +126,13 @@ export default function AnuncioDetalhe() {
                                 <User size={24} />
                             </div>
                             <div>
-                                <strong>{anuncio.vendedor || `Utilizador IPT #${anuncio.userId}`}</strong>
+                                <strong>
+                                    {anuncio.autorUsername ? (
+                                        <Link to={`/utilizador/${anuncio.autorUsername}`}>{anuncio.vendedor}</Link>
+                                    ) : (
+                                        anuncio.vendedor || `Utilizador IPT #${anuncio.userId}`
+                                    )}
+                                </strong>
                                 <span className="seller-badge">
                                     <ShieldCheck size={14} /> Conta Verificada
                                 </span>

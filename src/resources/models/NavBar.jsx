@@ -1,6 +1,7 @@
 import { Link , useNavigate} from 'react-router-dom';
-import { LogIn, PlusCircle, User, ChevronDown, LayoutDashboard, Heart, LogOut } from 'lucide-react';
+import { LogIn, PlusCircle, User, ChevronDown, LayoutDashboard, Heart, LogOut, UserCog } from 'lucide-react';
 import { useAuth } from '../Context/AuthContext';
+import Avatar from './Avatar';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -31,7 +32,7 @@ export default function Navbar() {
                         <div className="user-dropdown">
                             <div className="dropdown-header">
                                 <div className="user-avatar">
-                                    <User size={28} />
+                                    <Avatar foto={utilizador.foto} nome={utilizador.nome || utilizador.username} size={44} />
                                 </div>
                                 <div className="dropdown-user-info">
                                     <span className="dropdown-username">{utilizador.username}</span>
@@ -41,6 +42,10 @@ export default function Navbar() {
                                 </div>
                             </div>
                             <div className="dropdown-sections">
+                                <Link to={`/utilizador/${utilizador.username}`} className="dropdown-link">
+                                    <UserCog size={16} />
+                                    <span>O meu perfil</span>
+                                </Link>
                                 <Link to="/dashboard" className="dropdown-link">
                                     <LayoutDashboard size={16} />
                                     <span>Dashboard</span>
