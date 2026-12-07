@@ -138,6 +138,18 @@
     transition: all 0.2s;
 }
 
+.btn-favorito:hover {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+.msg-erro {
+    margin-top: 0.6rem;
+    color: #ef4444;
+    font-size: 0.85rem;
+}
+
 .btn-favorito.favorited {
     border-color: #fecaca;
     background: #fef2f2;
