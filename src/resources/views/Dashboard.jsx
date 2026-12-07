@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
-import { Package, Heart, MessageSquare, Plus, User, Send, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { useState, useEffect, useRef } from "react";
+import { Package, Heart, MessageSquare, Plus, User, Send, Tag } from 'lucide-react';
 import { useAuth } from "../Context/AuthContext.jsx";
 import { useNavigate } from "react-router-dom";
 import { obterMensagensDoUtilizador, enviarMensagem } from "../../services/mensagensService";
-import anunciosData from "../../assets/anuncios.json";
+import { obterAnuncios } from "../../services/anuncioService";
 import './Dashboard.css';
 
 export default function Dashboard() {
@@ -11,23 +11,31 @@ export default function Dashboard() {
     const [abaAtiva, setAbaAtiva] = useState('anuncios');
     const navigate = useNavigate();
 
-    // Estados das Mensagens
+    // Estados das Mensagens e Chat
     const [mensagens, setMensagens] = useState([]);
+    const [anunciosDb, setAnunciosDb] = useState([]);
     const [aCarregarMsgs, setACarregarMsgs] = useState(false);
-    const [respostaTexto, setRespostaTexto] = useState({});
-    const [aResponderId, setAResponderId] = useState(null);
+    const [conversaAtivaKey, setConversaAtivaKey] = useState(null);
+    const [novaMensagem, setNovaMensagem] = useState('');
+    const [aEnviar, setAEnviar] = useState(false);
+
+    const fimChatRef = useRef(null);
 
     useEffect(() => {
         if (abaAtiva === 'mensagens' && utilizador?.id) {
-            carregarMensagens();
+            carregarDadosChat();
         }
     }, [abaAtiva, utilizador]);
 
-    const carregarMensagens = async () => {
+    const carregarDadosChat = async () => {
         setACarregarMsgs(true);
         try {
-            const lista = await obterMensagensDoUtilizador(utilizador.id);
-            setMensagens(lista);
+            const [listaMsgs, listaAnuncios] = await Promise.all([
+                obterMensagensDoUtilizador(utilizador.id),
+                obterAnuncios().catch(() => [])
+            ]);
+            setMensagens(listaMsgs);
+            setAnunciosDb(listaAnuncios);
         } catch (err) {
             console.error(err);
         } finally {
@@ -35,36 +43,81 @@ export default function Dashboard() {
         }
     };
 
-    const getTituloAnuncio = (anuncioId) => {
-        const encontrado = anunciosData.find((a) => Number(a.id) === Number(anuncioId));
-        return encontrado ? encontrado.titulo : `Anúncio #${anuncioId}`;
-    };
+    // Agrupar mensagens por (anuncioId + outroUtilizadorId)
+    const conversasMap = {};
+    // Ordenar cronologicamente
+    const mensagensOrdenadas = [...mensagens].sort((a, b) => a.id - b.id);
 
-    const handleResponder = async (msgOriginal) => {
-        const texto = respostaTexto[msgOriginal.id];
-        if (!texto || !texto.trim()) return;
+    mensagensOrdenadas.forEach((msg) => {
+        const souEmissor = Number(msg.emissorId) === Number(utilizador.id);
+        const outroUserId = souEmissor ? Number(msg.donoId) : Number(msg.emissorId);
+        const chave = `${msg.anuncioId}_${outroUserId}`;
 
-        setAResponderId(msgOriginal.id);
+        const anuncioInfo = anunciosDb.find((a) => Number(a.id) === Number(msg.anuncioId));
+
+        if (!conversasMap[chave]) {
+            // Descobrir o nome da outra pessoa
+            let outroNome = !souEmissor ? msg.emissorNome : (anuncioInfo?.vendedor || `Utilizador #${outroUserId}`);
+
+            conversasMap[chave] = {
+                key: chave,
+                anuncioId: Number(msg.anuncioId),
+                anuncioTitulo: anuncioInfo?.titulo || `Anúncio #${msg.anuncioId}`,
+                anuncioImagem: anuncioInfo?.imagem || '',
+                anuncioPreco: anuncioInfo?.preco,
+                outroUserId,
+                outroNome,
+                mensagens: [],
+                ultimaMensagem: msg,
+            };
+        } else if (!souEmissor && msg.emissorNome) {
+            // Garante que usamos o nome real do interlocutor assim que ele envia algo
+            conversasMap[chave].outroNome = msg.emissorNome;
+        }
+
+        conversasMap[chave].mensagens.push(msg);
+        conversasMap[chave].ultimaMensagem = msg;
+    });
+
+    // Lista de conversas ordenada pela mensagem mais recente no topo
+    const listaConversas = Object.values(conversasMap).sort(
+        (a, b) => b.ultimaMensagem.id - a.ultimaMensagem.id
+    );
+
+    // Selecionar automaticamente a primeira conversa se nenhuma estiver selecionada
+    useEffect(() => {
+        if (listaConversas.length > 0 && !conversaAtivaKey) {
+            setConversaAtivaKey(listaConversas[0].key);
+        }
+    }, [listaConversas.length]);
+
+    const conversaAtual = conversasMap[conversaAtivaKey] || null;
+
+    // Scroll automático para a última mensagem
+    useEffect(() => {
+        fimChatRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [conversaAtual?.mensagens.length]);
+
+    const handleEnviarNoChat = async (e) => {
+        e.preventDefault();
+        if (!novaMensagem.trim() || !conversaAtual || aEnviar) return;
+
+        setAEnviar(true);
         try {
-            const destinatarioId =
-                Number(msgOriginal.donoId) === Number(utilizador.id)
-                    ? msgOriginal.emissorId
-                    : msgOriginal.donoId;
-
             await enviarMensagem({
-                anuncioId: msgOriginal.anuncioId,
+                anuncioId: conversaAtual.anuncioId,
                 emissorId: utilizador.id,
                 emissorNome: utilizador.nome,
-                donoId: destinatarioId,
-                texto: texto.trim(),
+                donoId: conversaAtual.outroUserId,
+                texto: novaMensagem.trim(),
             });
 
-            setRespostaTexto((prev) => ({ ...prev, [msgOriginal.id]: '' }));
-            await carregarMensagens();
+            setNovaMensagem('');
+            await carregarDadosChat();
         } catch (err) {
             alert(err.message);
         } finally {
-            setAResponderId(null);
+            setAEnviar(false);
         }
     };
 
@@ -137,59 +190,97 @@ export default function Dashboard() {
                     )}
 
                     {abaAtiva === 'mensagens' && (
-                        <div className="dash-panel">
-                            <div className="dash-panel-header">
+                        <div className="dash-panel chat-panel-wrapper">
+                            <div className="dash-panel-header" style={{ marginBottom: '1rem' }}>
                                 <div>
                                     <h2>Mensagens</h2>
-                                    <p>Conversas sobre os teus anúncios e artigos de interesse</p>
+                                    <p>Conversas sobre anúncios</p>
                                 </div>
                             </div>
 
-                            {aCarregarMsgs ? (
-                                <div className="dash-empty-box">A carregar mensagens...</div>
-                            ) : mensagens.length === 0 ? (
-                                <div className="dash-empty-box">Ainda não tens mensagens recebidas ou enviadas.</div>
+                            {aCarregarMsgs && listaConversas.length === 0 ? (
+                                <div className="dash-empty-box">A carregar conversas...</div>
+                            ) : listaConversas.length === 0 ? (
+                                <div className="dash-empty-box">Ainda não tens conversas iniciadas.</div>
                             ) : (
-                                <div className="mensagens-lista">
-                                    {mensagens.map((msg) => {
-                                        const recebida = Number(msg.donoId) === Number(utilizador.id);
-                                        return (
-                                            <div key={msg.id} className={`mensagem-card ${recebida ? 'msg-recebida' : 'msg-enviada'}`}>
-                                                <div className="msg-card-top">
-                                                    <span className={`msg-badge ${recebida ? 'badge-in' : 'badge-out'}`}>
-                                                        {recebida ? (
-                                                            <><ArrowDownLeft size={14} /> Recebida de {msg.emissorNome}</>
-                                                        ) : (
-                                                            <><ArrowUpRight size={14} /> Enviada por ti</>
-                                                        )}
-                                                    </span>
-                                                    <span className="msg-data">{msg.data}</span>
-                                                </div>
+                                <div className="olx-chat-container">
+                                    <div className="chat-threads-list">
+                                        {listaConversas.map((conv) => {
+                                            const ativa = conv.key === conversaAtivaKey;
+                                            const ultimaFoiMinha = Number(conv.ultimaMensagem.emissorId) === Number(utilizador.id);
 
-                                                <div className="msg-anuncio-ref">
-                                                    Ref: <strong>{getTituloAnuncio(msg.anuncioId)}</strong>
-                                                </div>
+                                            return (
+                                                <button key={conv.key} type="button" className={`chat-thread-item ${ativa ? 'active' : ''}`}
+                                                    onClick={() => setConversaAtivaKey(conv.key)}>
+                                                    <div className="thread-avatar">
+                                                        {conv.outroNome.charAt(0).toUpperCase()}
+                                                    </div>
+                                                    <div className="thread-info">
+                                                        <div className="thread-top">
+                                                            <strong>{conv.outroNome}</strong>
+                                                            <span>{conv.ultimaMensagem.data?.split(' ')[0]}</span>
+                                                        </div>
+                                                        <div className="thread-ad-title">
+                                                            <Tag size={12} /> {conv.anuncioTitulo}
+                                                        </div>
+                                                        <p className="thread-preview">
+                                                            {ultimaFoiMinha ? `Tu: ${conv.ultimaMensagem.texto}` : conv.ultimaMensagem.texto}
+                                                        </p>
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
 
-                                                <p className="msg-texto">{msg.texto}</p>
-
-                                                <div className="msg-reply-box">
-                                                    <input type="text" placeholder="Escrever resposta..." value={respostaTexto[msg.id] || ''}
-                                                        onChange={(e) =>
-                                                            setRespostaTexto((prev) => ({
-                                                                ...prev,
-                                                                [msg.id]: e.target.value,
-                                                            }))
-                                                        }
-                                                    />
-                                                    <button type="button" className="btn-reply" disabled={aResponderId === msg.id}
-                                                        onClick={() => handleResponder(msg)}>
-                                                        <Send size={15} />
-                                                        <span>{aResponderId === msg.id ? '...' : 'Responder'}</span>
-                                                    </button>
+                                    {conversaAtual && (
+                                        <div className="chat-window">
+                                            <div className="chat-window-header">
+                                                <div className="chat-header-user">
+                                                    <div className="thread-avatar small">
+                                                        {conversaAtual.outroNome.charAt(0).toUpperCase()}
+                                                    </div>
+                                                    <div>
+                                                        <strong>{conversaAtual.outroNome}</strong>
+                                                        <div className="chat-ad-banner" title="Ver anúncio"
+                                                            onClick={() => navigate(`/anuncios/${conversaAtual.anuncioId}`)}>
+                                                            {conversaAtual.anuncioImagem && (
+                                                                <img src={conversaAtual.anuncioImagem} alt="" />
+                                                            )}
+                                                            <span>{conversaAtual.anuncioTitulo}</span>
+                                                            {conversaAtual.anuncioPreco !== undefined && (
+                                                                <b> • {conversaAtual.anuncioPreco} €</b>
+                                                            )}
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        );
-                                    })}
+
+                                            {/* Área de balões */}
+                                            <div className="chat-messages-area">
+                                                {conversaAtual.mensagens.map((m) => {
+                                                    const minha = Number(m.emissorId) === Number(utilizador.id);
+                                                    return (
+                                                        <div key={m.id} className={`chat-bubble-row ${minha ? 'mine' : 'theirs'}`}>
+                                                            <div className="chat-bubble">
+                                                                <p>{m.texto}</p>
+                                                                <span className="chat-time">{m.data}</span>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                                <div ref={fimChatRef} />
+                                            </div>
+
+                                            {/* Input de envio no fundo */}
+                                            <form onSubmit={handleEnviarNoChat} className="chat-input-bar">
+                                                <input type="text" placeholder="Escreve uma mensagem..." value={novaMensagem}
+                                                    onChange={(e) => setNovaMensagem(e.target.value)}/>
+                                                <button type="submit" disabled={aEnviar || !novaMensagem.trim()}>
+                                                    <Send size={18} />
+                                                </button>
+                                            </form>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
