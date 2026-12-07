@@ -81,3 +81,19 @@ export async function criarAnuncio(dadosAnuncio) {
 
     return dados.anuncio;
 }
+
+export async function editarAnuncio(anuncioId, dadosAtualizados) {
+    const res = await fetch(`${WORKER_URL}/anuncios/${Number(anuncioId)}/editar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dadosAtualizados),
+    });
+
+    const dados = await res.json();
+
+    if (!res.ok) {
+        throw new Error(dados.error || 'Não foi possível guardar as alterações.');
+    }
+
+    return dados.anuncio;
+}
