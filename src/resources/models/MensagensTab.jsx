@@ -11,7 +11,7 @@ export default function MensagensTab({ utilizador, anunciosDb }) {
     const [novaMensagem, setNovaMensagem] = useState('');
     const [aEnviar, setAEnviar] = useState(false);
 
-    const fimChatRef = useRef(null);
+    const mensagensAreaRef = useRef(null);
 
     useEffect(() => {
         if (utilizador?.id) {
@@ -79,8 +79,11 @@ export default function MensagensTab({ utilizador, anunciosDb }) {
     const conversaAtual = conversasMap[conversaAtivaKey] || null;
 
     useEffect(() => {
-        fimChatRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [conversaAtual?.mensagens.length]);
+        const area = mensagensAreaRef.current;
+        if (area) {
+            area.scrollTop = area.scrollHeight;
+        }
+    }, [conversaAtivaKey, conversaAtual?.mensagens.length]);
 
     const handleEnviarNoChat = async (e) => {
         e.preventDefault();
@@ -171,7 +174,7 @@ export default function MensagensTab({ utilizador, anunciosDb }) {
                                 </div>
                             </div>
 
-                            <div className="chat-messages-area">
+                            <div className="chat-messages-area" ref={mensagensAreaRef}>
                                 {conversaAtual.mensagens.map((m) => {
                                     const minha = Number(m.emissorId) === Number(utilizador.id);
                                     return (
@@ -183,7 +186,6 @@ export default function MensagensTab({ utilizador, anunciosDb }) {
                                         </div>
                                     );
                                 })}
-                                <div ref={fimChatRef} />
                             </div>
 
                             <form onSubmit={handleEnviarNoChat} className="chat-input-bar">
