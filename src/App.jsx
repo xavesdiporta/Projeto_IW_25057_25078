@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Navbar from './resources/models/Navbar';
-import Home from './resources/views/home';
+import Navbar from './resources/models/NavBar';
+import Home from './resources/views/Home';
 import AnunciosList from './resources/views/AnunciosList';
 import AnuncioDetalhe from './resources/views/AnuncioDetalhe';
 import Register from './resources/views/Register';

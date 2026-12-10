@@ -512,6 +512,52 @@
     color: #0f172a;
 }
 
+.favorito-bottom {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.favorito-vendedor {
+    font-size: 0.82rem;
+    color: #64748b;
+}
+
+.favorito-vendedor a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.favorito-vendedor a:hover {
+    text-decoration: underline;
+}
+
+.btn-remover-favorito {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.9rem;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #ef4444;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-remover-favorito:hover:not(:disabled) {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+
+.btn-remover-favorito:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 /* Formulário de edição inline */
 .form-editar-anuncio {
     width: 100%;

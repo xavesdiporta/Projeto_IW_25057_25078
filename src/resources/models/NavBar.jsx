@@ -50,7 +50,7 @@ export default function Navbar() {
                                     <LayoutDashboard size={16} />
                                     <span>Dashboard</span>
                                 </Link>
-                                <Link to="/favoritos" className="dropdown-link">
+                                <Link to="/dashboard?tab=favoritos" className="dropdown-link">
                                     <Heart size={16} />
                                     <span>Favoritos</span>
                                 </Link>
